@@ -1,9 +1,9 @@
 ---
-name: study-board
+name: study-board-canvas
 description: Turns a study note (markdown: course notes, lab write-ups, docs) into one big Obsidian Canvas board that the reader uses instead of the note. Builds from big to small entities, one frame per topic, every command taken apart line by line with the parts to change for other cases marked in pink, and the reader's own questions answered next to the element they ask about. Use when someone asks for a board, canvas, map, flowchart or «схема» from a note, or wants their own question cards on an existing board answered.
 ---
 
-# Study board
+# Study board canvas
 
 You write a JSON spec from the note; `boardkit` does the layout, sizes, arrows and checks.
 Spec reference: `docs/spec.md` in the boardkit repo. Full example: `examples/ntfs/board.json`.

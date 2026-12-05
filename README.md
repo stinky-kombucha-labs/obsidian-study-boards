@@ -38,11 +38,11 @@ The whole example board, 145 cards in three parts:
 ## How it works
 
 ```text
-your note.md ──(Claude + skills/study-board)──▶ board.json ──(boardkit.build)──▶ Board.canvas
+your note.md ──(Claude + skills/study-board-canvas)──▶ board.json ──(boardkit.build)──▶ Board.canvas
                                                                        └──(boardkit.preview)──▶ fit check, screenshots
 ```
 
-- **The skill** (`skills/study-board/SKILL.md`) tells Claude how to read a note and plan the board: big → small,
+- **The skill** (`skills/study-board-canvas/SKILL.md`) tells Claude how to read a note and plan the board: big → small,
   one frame per topic, fact headings, commands taken apart, what to change, questions in place.
 - **The builder** (`boardkit`) takes a JSON spec and does the parts a model is bad at: card sizes from the
   text, frame placement, arrow sides, layout checks. It also escapes `$`, because Obsidian renders any `$…$`
@@ -59,7 +59,7 @@ With Claude Code:
 ```bash
 pip install git+https://github.com/stinky-kombucha-labs/obsidian-study-boards
 git clone https://github.com/stinky-kombucha-labs/obsidian-study-boards
-cp -r obsidian-study-boards/skills/study-board ~/.claude/skills/
+cp -r obsidian-study-boards/skills/study-board-canvas ~/.claude/skills/
 ```
 
 Then ask Claude: *«make a study board from `Notes/NTFS.md`»*.
@@ -98,10 +98,10 @@ Full reference: [docs/spec.md](docs/spec.md). Full example: [examples/ntfs/board
 ## Repository
 
 ```text
-boardkit/            builder, canvas writer, $-escaping, HTML preview
-skills/study-board/  the Claude Code skill
-examples/ntfs/       example spec and the .canvas it builds
-docs/                spec reference and screenshots
+boardkit/                   builder, canvas writer, $-escaping, HTML preview
+skills/study-board-canvas/  the Claude Code skill
+examples/ntfs/              example spec and the .canvas it builds
+docs/                       spec reference and screenshots
 ```
 
 ## License
