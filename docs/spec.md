@@ -32,6 +32,10 @@ board
 
 Write `$` as is. The builder escapes it, because Obsidian renders any `$…$` pair as LaTeX math.
 
+A bullet list right under a line of text («**Pick it when:**») becomes `•` lines of that paragraph.
+Obsidian leaves an empty gap between a paragraph and a list, so the line would float away from its items.
+A list right under a heading stays a list.
+
 ## Images
 
 A card shows a picture with a markdown embed that sets the width: `![alt|W](url)`. Make the card 40 px
