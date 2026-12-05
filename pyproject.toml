@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "boardkit"
+version = "0.1.0"
+description = "Turn a study note into one big Obsidian Canvas board"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+dependencies = []
+
+[project.scripts]
+boardkit-build = "boardkit.build:main"
+boardkit-preview = "boardkit.preview:main"
+
+[tool.setuptools]
+packages = ["boardkit"]

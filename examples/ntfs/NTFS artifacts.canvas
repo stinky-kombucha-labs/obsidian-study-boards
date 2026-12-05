@@ -1,0 +1,2734 @@
+{
+	"nodes": [
+		{
+			"id": "title",
+			"type": "text",
+			"text": "# 💽 NTFS artifacts · from big to small\nAn example board for incident response.\n**Part 1** builds NTFS from the disk down to one file. **Part 2** shows three kinds of evidence. **Part 3** answers why you need NTFS next to the registry.\nEvery frame is one topic and reads on its own, left to right: what it is → the command → each line of the command, piece by piece → ✅ result → 🔧 what to change when your case is different.",
+			"x": -820,
+			"y": 0,
+			"width": 1640,
+			"height": 167
+		},
+		{
+			"id": "legend",
+			"type": "text",
+			"text": "### 🎨 Colors\n🟦 file attributes · 🟧 file content · 🟪 NTFS system files\n🟨 command and its pieces · 🟩 result, what it proves · 🟥 your question and its answer\n\n### 🔧 Pink = what you change for your case\n**Pink pieces of a command are the parts you edit. Pink cards after a result show which edit fits which situation.** 🔀 cards say what to check when the output is empty or strange.\n### ❓ Ask in place\nPut a new card next to the element, make it red, draw an arrow to the element and write the question. Then ask Claude to answer the questions on this board: the answer goes into your card. Your cards and arrows stay when the board is rebuilt.",
+			"x": 900,
+			"y": 0,
+			"width": 760,
+			"height": 349
+		},
+		{
+			"id": "part-1",
+			"type": "group",
+			"label": "🧱 Part 1 · How NTFS is built, from the disk down to one file",
+			"x": -1710,
+			"y": 649,
+			"width": 3420,
+			"height": 3556
+		},
+		{
+			"id": "p1a",
+			"type": "group",
+			"label": "💾 Disk → volume → clusters, and what a filesystem does",
+			"x": -1010,
+			"y": 745,
+			"width": 1660,
+			"height": 316
+		},
+		{
+			"id": "L1",
+			"type": "text",
+			"text": "### 💾 Level 1 · A disk is split into volumes, a volume into clusters\nA physical disk is divided into **volumes** (partitions). Windows shows each volume as a drive letter, for example **C:**.\nA volume is a long row of numbered blocks called **clusters**, usually 4 KB each. Clusters are just bytes: nothing in them says where one file ends and the next one begins.",
+			"x": -970,
+			"y": 841,
+			"width": 760,
+			"height": 180
+		},
+		{
+			"id": "L1s",
+			"type": "text",
+			"text": "### 📖 A filesystem turns clusters into files and folders\nIt is the set of records and rules that says which clusters belong to which file, what the file is called, when it changed and who may open it. Windows always installs itself on an **NTFS** volume, so every Windows host you investigate has NTFS.",
+			"x": -10,
+			"y": 841,
+			"width": 620,
+			"height": 180
+		},
+		{
+			"id": "p1b",
+			"type": "group",
+			"label": "🗄️ What NTFS keeps on C: · your files and its hidden system files",
+			"x": -1670,
+			"y": 1211,
+			"width": 3320,
+			"height": 1277
+		},
+		{
+			"id": "L2",
+			"type": "text",
+			"text": "### 🗄️ Level 2 · NTFS on C: holds your files and its own system files\n**3a · your files and folders**: everything you see in Explorer.\n**3b · NTFS system files**: hidden files where NTFS keeps its records about your files.\nForensics works because the records in 3b describe every file in 3a.",
+			"x": -970,
+			"y": 1307,
+			"width": 760,
+			"height": 153
+		},
+		{
+			"id": "L3a",
+			"type": "text",
+			"text": "### 📁 Level 3a · Your files: each one has a record in \\$MFT\nWindows, Program Files, Users, Temp, Downloads. Programs create, read and change them as usual.",
+			"x": -1630,
+			"y": 1610,
+			"width": 620,
+			"height": 126
+		},
+		{
+			"id": "L3b",
+			"type": "text",
+			"text": "### ⚙️ Level 3b · NTFS system files: hidden, names start with \\$\nThey sit in the root of the volume. NTFS creates and updates them itself and doesn't let ordinary programs open them, so Explorer and `dir /a C:\\` don't list them.\nThey are also called **NTFS metadata files**: they hold *metadata*, the data about files, not the files' content.",
+			"x": -450,
+			"y": 1610,
+			"width": 620,
+			"height": 245,
+			"color": "6"
+		},
+		{
+			"id": "sf_mft",
+			"type": "text",
+			"text": "### 📚 \\$MFT · the table of every file\nPath: <code>C:&#92;&#36;MFT</code>\nOne record for every file and folder on the volume. Usually hundreds of MB, on busy servers a few GB.",
+			"x": -450,
+			"y": 2005,
+			"width": 470,
+			"height": 153,
+			"color": "6"
+		},
+		{
+			"id": "q_where",
+			"type": "text",
+			"text": "### ❓ «where does \\$MFT actually live?»\n\\$MFT is a file too, only hidden: <code>C:&#92;&#36;MFT</code>, in the root of C: next to <code>&#36;LogFile</code> and <code>&#36;Boot</code>. <code>&#36;Boot</code> stores the cluster where \\$MFT starts. \\$MFT even lists itself: record 0 of the table is \\$MFT.",
+			"x": -450,
+			"y": 2268,
+			"width": 470,
+			"height": 180,
+			"color": "1"
+		},
+		{
+			"id": "sf_usn",
+			"type": "text",
+			"text": "### 📝 \\$UsnJournal · the journal of file changes\nPath: <code>C:&#92;&#36;Extend&#92;&#36;UsnJrnl</code>, entries in its stream <code>&#36;J</code>\nFile created, renamed, written, deleted, each entry with a time and a reason. Its size is limited, so the oldest entries get overwritten.",
+			"x": 80,
+			"y": 2005,
+			"width": 470,
+			"height": 180,
+			"color": "6"
+		},
+		{
+			"id": "sf_log",
+			"type": "text",
+			"text": "### 🔄 \\$LogFile · the latest record changes, for crash repair\nPath: <code>C:&#92;&#36;LogFile</code>\nNTFS writes every change of its records here first, so it can repair the volume after a crash. Short window, many details.",
+			"x": 610,
+			"y": 2005,
+			"width": 470,
+			"height": 218,
+			"color": "6"
+		},
+		{
+			"id": "sf_other",
+			"type": "text",
+			"text": "### 🧩 \\$Boot stores where \\$MFT starts\n<code>&#36;Boot</code>: the very start of the volume\n<code>&#36;Secure</code>: permission rules shared by many files\n<code>&#36;MFTMirr</code>, <code>&#36;Bitmap</code>, <code>&#36;Volume</code> and a few more that you don't need now",
+			"x": 1140,
+			"y": 2005,
+			"width": 470,
+			"height": 180
+		},
+		{
+			"id": "p1c",
+			"type": "group",
+			"label": "📚 Inside $MFT · one record per file, deleted ones stay",
+			"x": -1010,
+			"y": 2638,
+			"width": 840,
+			"height": 527,
+			"color": "6"
+		},
+		{
+			"id": "L4",
+			"type": "text",
+			"text": "### 📚 Level 4 · \\$MFT has one record per file, deleted ones stay\nEvery file and folder on the volume gets one row, called a **record** (usually 1 KB). Example rows:\n\n| Record | Name | Created | In use |\n|---|---|---|---|\n| 0 | \\$MFT | 2025-03-01 09:12 | yes |\n| 5 | `.` root folder C:\\ | 2025-03-01 09:12 | yes |\n| 41 892 | invoice.exe | 2026-12-04 10:15 | yes |\n| 41 893 | tool.exe | 2026-12-04 10:20 | **no, deleted** |\n\n*The values are made up.* When a file is deleted, NTFS only marks its record as free. Until a new file takes that slot, the record keeps the old name, times and size. That's how \\$MFT shows deleted files.",
+			"x": -970,
+			"y": 2734,
+			"width": 760,
+			"height": 391,
+			"color": "6"
+		},
+		{
+			"id": "p1d",
+			"type": "group",
+			"label": "🗂️ One record · attributes (facts) and streams (content)",
+			"x": -1670,
+			"y": 3315,
+			"width": 3340,
+			"height": 850
+		},
+		{
+			"id": "L5",
+			"type": "text",
+			"text": "### 🗂️ Level 5 · A record holds facts about the file and the file's content\nExample: the record of invoice.exe.\n**6a · attributes**: facts about the file.\n**6b · data streams**: the content.\nNTFS keeps them apart, so tools read the facts without opening the file.",
+			"x": -970,
+			"y": 3411,
+			"width": 760,
+			"height": 180
+		},
+		{
+			"id": "L6a",
+			"type": "text",
+			"text": "### 🏷️ Level 6a · Attributes: times, flags, permissions, name, location\n• **Timestamps**: created, modified, accessed, and when the record itself changed\n• **Flags**: hidden, system, read-only, archive\n• **Permissions**: a link to the rules kept in <code>&#36;Secure</code>\n• **Name and parent folder**\n• **Where the content lies**: the list of clusters\nEvery file on NTFS has these, downloaded or not.",
+			"x": -1630,
+			"y": 3741,
+			"width": 620,
+			"height": 299,
+			"color": "5"
+		},
+		{
+			"id": "L6b",
+			"type": "text",
+			"text": "### 📦 Level 6b · Streams: the content, plus hidden extra streams (ADS)\nThe **main stream** has no name: it is the file's content, the bytes of invoice.exe. Small files *(under about 700 bytes)* fit inside the record itself, bigger ones live in clusters the record points to.\nA file can also carry **extra named streams**, called **ADS** *(Alternate Data Streams)*, written as `file:name`. Explorer shows only the main stream and its size.",
+			"x": -450,
+			"y": 3741,
+			"width": 620,
+			"height": 245,
+			"color": "2"
+		},
+		{
+			"id": "L7",
+			"type": "text",
+			"text": "### 🌐 Level 7 · Zone.Identifier: the ADS that marks a download\n`invoice.exe:Zone.Identifier`\nBrowsers and mail clients add this stream to files saved from the internet. It holds a few lines of text saying where the file came from. This is the **Mark of the Web**. Only downloaded files have it.",
+			"x": 390,
+			"y": 3741,
+			"width": 560,
+			"height": 218,
+			"color": "5"
+		},
+		{
+			"id": "q_every",
+			"type": "text",
+			"text": "### ❓ «does every downloaded file carry a piece of metadata?»\nEvery file on NTFS has attributes (6a), downloaded or not, and they live in its \\$MFT record, not inside the file. Only downloaded files get one more thing: the Zone.Identifier stream (7). That stream holds ZoneId and URLs, not timestamps, flags or permissions.\n```\ninvoice.exe  (its record in $MFT)\n├─ timestamps           every file\n├─ flags                every file\n├─ permissions link     every file\n├─ main stream          the .exe itself\n└─ :Zone.Identifier     downloaded files only\n```",
+			"x": 1070,
+			"y": 3741,
+			"width": 560,
+			"height": 384,
+			"color": "1"
+		},
+		{
+			"id": "part-2",
+			"type": "group",
+			"label": "🔎 Part 2 · Three kinds of evidence",
+			"x": -6891,
+			"y": 4605,
+			"width": 13782,
+			"height": 9030
+		},
+		{
+			"id": "g1",
+			"type": "group",
+			"label": "🏷️ Category 1 · File attributes",
+			"x": -6851,
+			"y": 5040,
+			"width": 5942,
+			"height": 8555,
+			"color": "5"
+		},
+		{
+			"id": "B1h",
+			"type": "text",
+			"text": "## 🏷️ Category 1 · File attributes: read them with PowerShell while the file exists\nComes from **level 6a**, plus the Zone.Identifier stream from **level 7**. Typical moment: other artifacts already say the host is infected, and you come back to list suspicious files.",
+			"x": -6811,
+			"y": 4701,
+			"width": 1500,
+			"height": 105,
+			"color": "5"
+		},
+		{
+			"id": "k1ts",
+			"type": "group",
+			"label": "⏱️ Timestamps · which files changed during the attack",
+			"x": -6811,
+			"y": 5136,
+			"width": 4875,
+			"height": 1329,
+			"color": "5"
+		},
+		{
+			"id": "a1",
+			"type": "text",
+			"text": "### ⏱️ Timestamps show what changed during the attack\nNTFS records when a file was created, last modified and last accessed (level 6a). A tool, script or archive that appears exactly in the attack window is a strong lead.",
+			"x": -6771,
+			"y": 5232,
+			"width": 520,
+			"height": 191,
+			"color": "5"
+		},
+		{
+			"id": "cmd_ts",
+			"type": "text",
+			"text": "### ⏱️ Files changed inside the incident window\n```powershell\nGet-ChildItem C:\\Users -Recurse -File -Force -EA 0 |\n  Where-Object { $_.LastWriteTime -ge '2026-12-01' -and\n                 $_.LastWriteTime -lt '2026-12-04' }\n```\n**🔧 Edit the pink parts to fit your case.**",
+			"x": -6071,
+			"y": 5232,
+			"width": 760,
+			"height": 196,
+			"color": "3"
+		},
+		{
+			"id": "cmd_ts_l1",
+			"type": "text",
+			"text": "```powershell\nGet-ChildItem C:\\Users -Recurse -File -Force -EA 0 |\n```",
+			"x": -5091,
+			"y": 5232,
+			"width": 565,
+			"height": 85,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_ts_p1",
+			"type": "text",
+			"text": "### 🔧 ① `Get-ChildItem <folder>`\n**Change `C:\\Users` to the folder you need, `C:\\` for the whole disk.**\n\nLists what is inside a folder, like `dir` in cmd. Short name: `gci`.",
+			"x": -4436,
+			"y": 5232,
+			"width": 360,
+			"height": 192,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_ts_p2",
+			"type": "text",
+			"text": "### ② `-Recurse`\nAlso goes into every subfolder, and into their subfolders, all the way down.",
+			"x": -4016,
+			"y": 5232,
+			"width": 360,
+			"height": 126,
+			"color": "3"
+		},
+		{
+			"id": "cmd_ts_p3",
+			"type": "text",
+			"text": "### ③ `-File`\nReturns only files and skips folders.",
+			"x": -3596,
+			"y": 5232,
+			"width": 360,
+			"height": 99,
+			"color": "3"
+		},
+		{
+			"id": "cmd_ts_p4",
+			"type": "text",
+			"text": "### ④ `-Force`\nAlso returns hidden and system files. Without it PowerShell silently skips them, and those are exactly the files attackers like to hide.",
+			"x": -3176,
+			"y": 5232,
+			"width": 360,
+			"height": 180,
+			"color": "3"
+		},
+		{
+			"id": "cmd_ts_p5",
+			"type": "text",
+			"text": "### ⑤ `-EA 0`\nShort for `-ErrorAction SilentlyContinue` (SilentlyContinue has the number 0). Some folders deny access. Instead of printing red errors, PowerShell skips them quietly and goes on.",
+			"x": -2756,
+			"y": 5232,
+			"width": 360,
+			"height": 207,
+			"color": "3"
+		},
+		{
+			"id": "cmd_ts_p6",
+			"type": "text",
+			"text": "### ⑥ `|` (pipe)\nPasses the results of the command on the left to the command on the right, one item at a time.",
+			"x": -2336,
+			"y": 5232,
+			"width": 360,
+			"height": 153,
+			"color": "3"
+		},
+		{
+			"id": "cmd_ts_l2",
+			"type": "text",
+			"text": "```powershell\nWhere-Object { $_.LastWriteTime -ge '2026-12-01' -and\n               $_.LastWriteTime -lt '2026-12-04' }\n```",
+			"x": -5091,
+			"y": 5519,
+			"width": 565,
+			"height": 108,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_ts_p7",
+			"type": "text",
+			"text": "### ⑦ `Where-Object { … }`\nA filter. For every item it checks the condition inside `{ }` and passes on only the items where the condition is true.",
+			"x": -4436,
+			"y": 5519,
+			"width": 360,
+			"height": 153,
+			"color": "3"
+		},
+		{
+			"id": "cmd_ts_p8",
+			"type": "text",
+			"text": "### ⑧ <code>&#36;&#95;</code>\nThe current item that came through the pipe: one folder or one file at a time. A dot after it reads a property, e.g. <code>&#36;&#95;.Name</code>.",
+			"x": -4016,
+			"y": 5519,
+			"width": 360,
+			"height": 153,
+			"color": "3"
+		},
+		{
+			"id": "cmd_ts_p9",
+			"type": "text",
+			"text": "### ⑨ <code>&#36;&#95;.LastWriteTime</code>\nThe «modified» timestamp of the file. NTFS keeps it in the file's MFT record (level 6a), so PowerShell reads it without opening the file.",
+			"x": -3596,
+			"y": 5519,
+			"width": 360,
+			"height": 180,
+			"color": "3"
+		},
+		{
+			"id": "cmd_ts_p10",
+			"type": "text",
+			"text": "### 🔧 ⑩ `-ge '2026-12-01' -and … -lt '2026-12-04'`\n**Change the dates to your incident window. Hours work too: `'2026-12-01 14:00'`.**\n\n`-ge` = greater or equal: on or after 1 December. `-lt` = less than: before 4 December. `-and` = both must be true. Together: changed from 1 to 3 December.",
+			"x": -3176,
+			"y": 5519,
+			"width": 360,
+			"height": 284,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_ts_result",
+			"type": "text",
+			"text": "### ✅ Every file under C:\\Users changed inside your window\nHidden files included. Put your own incident window into the dates.",
+			"x": -5091,
+			"y": 5883,
+			"width": 700,
+			"height": 99,
+			"color": "4"
+		},
+		{
+			"id": "cmd_ts_case1",
+			"type": "text",
+			"text": "### 🔧 Nothing printed → widen the dates or the folder\n**The attacker may have worked before or after your window, or outside the user profiles. Change the dates in line 2 or the folder in line 1:**\n```powershell\nGet-ChildItem C:\\ -Recurse -File -Force -EA 0 |\n```",
+			"x": -4201,
+			"y": 5883,
+			"width": 560,
+			"height": 228,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_ts_case2",
+			"type": "text",
+			"text": "### 🔀 Still nothing → run PowerShell as administrator\n`-EA 0` (piece ⑤) hides «access denied», so folders you can't open are skipped without a word.",
+			"x": -3411,
+			"y": 5883,
+			"width": 560,
+			"height": 150
+		},
+		{
+			"id": "cmd_ts_case3",
+			"type": "text",
+			"text": "### 🔧 Thousands of files → narrow it down\n**Shorten the window to hours, pick one folder, or keep only programs and scripts:**\n```powershell\nGet-ChildItem C:\\Users -Recurse -File -Force -EA 0 -Include *.exe,*.dll,*.ps1 |\n```",
+			"x": -4201,
+			"y": 6201,
+			"width": 560,
+			"height": 224,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_ts_case4",
+			"type": "text",
+			"text": "### 🔀 A file you know is there doesn't show → its time may be faked\nAttackers can set any «modified» time on a file (timestomping), and the filter misses it. \\$UsnJournal (Category 3) keeps the real time of the change.",
+			"x": -3411,
+			"y": 6201,
+			"width": 560,
+			"height": 215
+		},
+		{
+			"id": "k1hid",
+			"type": "group",
+			"label": "🙈 Hidden and System flags · files hidden from Explorer",
+			"x": -6811,
+			"y": 6615,
+			"width": 4455,
+			"height": 1251,
+			"color": "5"
+		},
+		{
+			"id": "a2",
+			"type": "text",
+			"text": "### 🙈 Hidden and System flags hide attacker files from Explorer\nAttackers set them on their tools and scripts. Check the folders where malware likes to live: ProgramData, AppData, Temp.",
+			"x": -6771,
+			"y": 6711,
+			"width": 520,
+			"height": 164,
+			"color": "5"
+		},
+		{
+			"id": "cmd_hid",
+			"type": "text",
+			"text": "### 🙈 Hidden or system files in a folder\n```powershell\nGet-ChildItem C:\\ProgramData -Recurse -Force -EA 0 |\n  Where-Object { $_.Attributes -match 'Hidden|System' }\n```\n**🔧 Edit the pink parts to fit your case.**",
+			"x": -6071,
+			"y": 6711,
+			"width": 760,
+			"height": 173,
+			"color": "3"
+		},
+		{
+			"id": "cmd_hid_l1",
+			"type": "text",
+			"text": "```powershell\nGet-ChildItem C:\\ProgramData -Recurse -Force -EA 0 |\n```",
+			"x": -5091,
+			"y": 6711,
+			"width": 565,
+			"height": 85,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_hid_p1",
+			"type": "text",
+			"text": "### 🔧 ① `Get-ChildItem <folder>`\n**Change `C:\\ProgramData` to `C:\\Users\\*\\AppData` or `C:\\Windows\\Temp`.**\n\nLists what is inside a folder, like `dir` in cmd. Short name: `gci`.",
+			"x": -4436,
+			"y": 6711,
+			"width": 360,
+			"height": 192,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_hid_p2",
+			"type": "text",
+			"text": "### ② `-Recurse`\nAlso goes into every subfolder, and into their subfolders, all the way down.",
+			"x": -4016,
+			"y": 6711,
+			"width": 360,
+			"height": 126,
+			"color": "3"
+		},
+		{
+			"id": "cmd_hid_p3",
+			"type": "text",
+			"text": "### ③ `-Force`\nAlso returns hidden and system files. Without it PowerShell silently skips them, and those are exactly the files attackers like to hide.",
+			"x": -3596,
+			"y": 6711,
+			"width": 360,
+			"height": 180,
+			"color": "3"
+		},
+		{
+			"id": "cmd_hid_p4",
+			"type": "text",
+			"text": "### ④ `-EA 0`\nShort for `-ErrorAction SilentlyContinue` (SilentlyContinue has the number 0). Some folders deny access. Instead of printing red errors, PowerShell skips them quietly and goes on.",
+			"x": -3176,
+			"y": 6711,
+			"width": 360,
+			"height": 207,
+			"color": "3"
+		},
+		{
+			"id": "cmd_hid_p5",
+			"type": "text",
+			"text": "### ⑤ `|` (pipe)\nPasses the results of the command on the left to the command on the right, one item at a time.",
+			"x": -2756,
+			"y": 6711,
+			"width": 360,
+			"height": 153,
+			"color": "3"
+		},
+		{
+			"id": "cmd_hid_l2",
+			"type": "text",
+			"text": "```powershell\nWhere-Object { $_.Attributes -match 'Hidden|System' }\n```",
+			"x": -5091,
+			"y": 6998,
+			"width": 565,
+			"height": 85,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_hid_p6",
+			"type": "text",
+			"text": "### ⑥ `Where-Object { … }`\nA filter. For every item it checks the condition inside `{ }` and passes on only the items where the condition is true.",
+			"x": -4436,
+			"y": 6998,
+			"width": 360,
+			"height": 153,
+			"color": "3"
+		},
+		{
+			"id": "cmd_hid_p7",
+			"type": "text",
+			"text": "### ⑦ <code>&#36;&#95;</code>\nThe current item that came through the pipe: one folder or one file at a time. A dot after it reads a property, e.g. <code>&#36;&#95;.Name</code>.",
+			"x": -4016,
+			"y": 6998,
+			"width": 360,
+			"height": 153,
+			"color": "3"
+		},
+		{
+			"id": "cmd_hid_p8",
+			"type": "text",
+			"text": "### ⑧ <code>&#36;&#95;.Attributes</code>\nThe flags of the file from its MFT record, as text like `Hidden, System, Archive`.",
+			"x": -3596,
+			"y": 6998,
+			"width": 360,
+			"height": 126,
+			"color": "3"
+		},
+		{
+			"id": "cmd_hid_p9",
+			"type": "text",
+			"text": "### 🔧 ⑨ `-match 'Hidden|System'`\n**Change the pattern: `'Hidden'` keeps hidden files only.**\n\nTrue if that text contains Hidden or System. Careful: inside quotes `|` means OR (a regular expression), it is **not** a pipe.",
+			"x": -3176,
+			"y": 6998,
+			"width": 360,
+			"height": 219,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_hid_result",
+			"type": "text",
+			"text": "### ✅ Every file in ProgramData with the Hidden or System flag\nChange the folder to AppData or Temp to check those too.",
+			"x": -5091,
+			"y": 7297,
+			"width": 700,
+			"height": 99,
+			"color": "4"
+		},
+		{
+			"id": "cmd_hid_case1",
+			"type": "text",
+			"text": "### 🔧 Nothing printed → check the other folders malware likes\n**Change the folder in line 1:**\n```powershell\nGet-ChildItem C:\\Users\\*\\AppData -Recurse -Force -EA 0 |\nGet-ChildItem C:\\Windows\\Temp -Recurse -Force -EA 0 |\n```\nKeep `-Force` (piece ③): without it the hidden files are skipped.",
+			"x": -4201,
+			"y": 7297,
+			"width": 560,
+			"height": 262,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_hid_case2",
+			"type": "text",
+			"text": "### 🔀 Still nothing → run PowerShell as administrator\n`-EA 0` (piece ④) hides «access denied», so folders you can't open are skipped without a word.",
+			"x": -3411,
+			"y": 7297,
+			"width": 560,
+			"height": 150
+		},
+		{
+			"id": "cmd_hid_case3",
+			"type": "text",
+			"text": "### 🔀 Too many → most of them are normal Windows files\n`desktop.ini`, `thumbs.db` and many files under `ProgramData\\Microsoft` carry these flags by design. Look for programs, scripts and names that no known program uses.",
+			"x": -4201,
+			"y": 7649,
+			"width": 560,
+			"height": 177
+		},
+		{
+			"id": "cmd_hid_case4",
+			"type": "text",
+			"text": "### 🔧 Only hidden files → change the pattern in line 2\n```powershell\nWhere-Object { $_.Attributes -match 'Hidden' }\n```",
+			"x": -3411,
+			"y": 7649,
+			"width": 560,
+			"height": 147,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "k1perm",
+			"type": "group",
+			"label": "🔐 Permissions · who may open a file",
+			"x": -6811,
+			"y": 8016,
+			"width": 600,
+			"height": 327,
+			"color": "5"
+		},
+		{
+			"id": "a3",
+			"type": "text",
+			"text": "### 🔐 Permissions say who may read, change or run a file\nNTFS keeps them for every file (level 6a). Look at them when ordinary users can change a file in a system folder: an attacker may have loosened them to replace the file later.",
+			"x": -6771,
+			"y": 8112,
+			"width": 520,
+			"height": 191,
+			"color": "5"
+		},
+		{
+			"id": "k1ads",
+			"type": "group",
+			"label": "🧵 ADS · extra streams that Explorer doesn't show",
+			"x": -6811,
+			"y": 8493,
+			"width": 4000,
+			"height": 1094,
+			"color": "5"
+		},
+		{
+			"id": "a4",
+			"type": "text",
+			"text": "### 🧵 Explorer hides the extra streams (ADS) of a file\nA file can carry named streams next to its content (level 6b). Explorer shows only the main one, cmd and PowerShell list all of them.",
+			"x": -6771,
+			"y": 8589,
+			"width": 520,
+			"height": 191,
+			"color": "5"
+		},
+		{
+			"id": "cmd_ads",
+			"type": "text",
+			"text": "### 🧵 All streams of a file: `dir /r` in cmd, `Get-Item -Stream *` in PowerShell\n```powershell\ndir /r C:\\Users\\bob\\Downloads\nGet-Item C:\\Users\\bob\\Downloads\\invoice.exe -Stream *\n```\n**🔧 Edit the pink parts to fit your case.**",
+			"x": -6071,
+			"y": 8589,
+			"width": 760,
+			"height": 173,
+			"color": "3"
+		},
+		{
+			"id": "cmd_ads_l1",
+			"type": "text",
+			"text": "```bat\ndir /r C:\\Users\\bob\\Downloads\n```",
+			"x": -5091,
+			"y": 8589,
+			"width": 565,
+			"height": 85,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_ads_p1",
+			"type": "text",
+			"text": "### 🔧 ① `dir /r` (cmd)\n**Change the folder to the one you check.**\n\nThe classic cmd listing plus every stream of every file. A downloaded file gets a second line like <code>invoice.exe:Zone.Identifier:&#36;DATA</code>.",
+			"x": -4436,
+			"y": 8589,
+			"width": 360,
+			"height": 219,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_ads_l2",
+			"type": "text",
+			"text": "```powershell\nGet-Item C:\\Users\\bob\\Downloads\\invoice.exe -Stream *\n```",
+			"x": -5091,
+			"y": 8888,
+			"width": 565,
+			"height": 85,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_ads_p2",
+			"type": "text",
+			"text": "### 🔧 ② `Get-Item <file> -Stream *`\n**Change the path to the file you check.**\n\nPowerShell lists all streams of one file. <code>:&#36;DATA</code> is the main stream (the content), every other name is an ADS.",
+			"x": -4436,
+			"y": 8888,
+			"width": 360,
+			"height": 192,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_ads_result",
+			"type": "text",
+			"text": "### ✅ invoice.exe has two streams: <code>:&#36;DATA</code> and `Zone.Identifier`\n<code>:&#36;DATA</code> is the file itself, Zone.Identifier is its Mark of the Web.",
+			"x": -5091,
+			"y": 9160,
+			"width": 700,
+			"height": 99,
+			"color": "4"
+		},
+		{
+			"id": "cmd_ads_case1",
+			"type": "text",
+			"text": "### 🔧 Check another file → change the path\n```powershell\nGet-Item C:\\Users\\Public\\tool.exe -Stream *\n```",
+			"x": -4201,
+			"y": 9160,
+			"width": 560,
+			"height": 147,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_ads_case2",
+			"type": "text",
+			"text": "### 🔀 Only <code>:&#36;DATA</code> → this file has no ADS\nNormal for most files. Either it wasn't downloaded, or its mark was removed (see the Mark of the Web frame).",
+			"x": -4201,
+			"y": 9397,
+			"width": 560,
+			"height": 150
+		},
+		{
+			"id": "cmd_ads_case3",
+			"type": "text",
+			"text": "### 🔀 `dir /r` fails in PowerShell → run it in cmd\nIn PowerShell `dir` is another name for Get-ChildItem, and it doesn't know `/r`. Use cmd, or `cmd /c dir /r C:\\Users\\bob\\Downloads`.",
+			"x": -3411,
+			"y": 9397,
+			"width": 560,
+			"height": 150
+		},
+		{
+			"id": "k1motw",
+			"type": "group",
+			"label": "🌐 Mark of the Web · where a downloaded file came from",
+			"x": -6811,
+			"y": 9737,
+			"width": 2960,
+			"height": 679,
+			"color": "5"
+		},
+		{
+			"id": "m1",
+			"type": "text",
+			"text": "### 🌐 MOTW = the Zone.Identifier stream on a downloaded file\nWhen a browser or mail client saves a file from the internet, Windows adds this stream (level 7). SmartScreen and Microsoft Office read it to warn the user before the file opens. For you it shows that the file came from the internet, and often from which URL.",
+			"x": -6771,
+			"y": 9833,
+			"width": 520,
+			"height": 245,
+			"color": "5"
+		},
+		{
+			"id": "m2",
+			"type": "text",
+			"text": "### 📄 The stream is 3–4 lines of text\n```ini\n[ZoneTransfer]\nZoneId=3\nReferrerUrl=https://mail.example.com/\nHostUrl=https://files.example.net/invoice.exe\n```\n*Example values.* Chrome, Edge and Firefox usually write ReferrerUrl and HostUrl. Some other programs write only ZoneId.",
+			"x": -6071,
+			"y": 9833,
+			"width": 620,
+			"height": 246,
+			"color": "5"
+		},
+		{
+			"id": "m3",
+			"type": "text",
+			"text": "### 🔢 ZoneId=3 means «from the internet»\n**0** this computer · **1** local intranet · **2** trusted sites · **3** internet · **4** restricted sites",
+			"x": -5211,
+			"y": 9833,
+			"width": 560,
+			"height": 126,
+			"color": "5"
+		},
+		{
+			"id": "q_motw",
+			"type": "text",
+			"text": "### ❓ «I don't get Mark of the Web»\nMark of the Web is a hidden label that Windows attaches to every file downloaded from the internet. The label says «this came from the internet» and usually keeps the download URL. Explorer doesn't show it, PowerShell can read it. The script in the next frame does that for every file in every Downloads folder.",
+			"x": -6771,
+			"y": 10169,
+			"width": 520,
+			"height": 207,
+			"color": "1"
+		},
+		{
+			"id": "mw_nourl",
+			"type": "text",
+			"text": "### 🔀 ZoneId=3 but no HostUrl → the program didn't save the link\nSome programs write only the zone. Look for the download in the browser history instead.",
+			"x": -6071,
+			"y": 10169,
+			"width": 620,
+			"height": 164
+		},
+		{
+			"id": "m4",
+			"type": "text",
+			"text": "### 🎯 HostUrl and ReferrerUrl show where the malware came from\n**HostUrl** is the exact download link. **ReferrerUrl** is the page the user was on, for example webmail or a phishing site. Block the domain and search other hosts for the same download.",
+			"x": -5211,
+			"y": 10169,
+			"width": 560,
+			"height": 191,
+			"color": "4"
+		},
+		{
+			"id": "mw_gone",
+			"type": "text",
+			"text": "### ⚠️ A missing mark doesn't prove a local file\n**Unblock** in file Properties or `Unblock-File` deletes the stream. Copying to a FAT32 or exFAT USB stick drops it too, because these filesystems have no streams. A file with ZoneId=3 most likely came from the internet, a file without the mark still may have.",
+			"x": -4451,
+			"y": 10169,
+			"width": 560,
+			"height": 180
+		},
+		{
+			"id": "k1script",
+			"type": "group",
+			"label": "📜 Script · every download with the URL it came from",
+			"x": -6811,
+			"y": 10566,
+			"width": 5862,
+			"height": 2713,
+			"color": "5"
+		},
+		{
+			"id": "q_code",
+			"type": "text",
+			"text": "### ❓ «what does this code even do?»\nThe script is one pipeline in four steps:\n① find every Downloads folder\n② list all files in them\n③ read each file's Zone.Identifier stream\n④ print only the files that have one\nTo the right: the script, then each of its lines taken apart.",
+			"x": -6771,
+			"y": 10662,
+			"width": 520,
+			"height": 234,
+			"color": "1"
+		},
+		{
+			"id": "cmd_motw",
+			"type": "text",
+			"text": "### 📜 Script · every downloaded file with its Zone.Identifier\n```powershell\nResolve-Path \"C:\\Users\\*\\Downloads\" |\nForEach-Object { Get-ChildItem $_.Path -Recurse -File -Force -EA 0 } |\nForEach-Object {\n    $ads = Get-Content $_.FullName -Stream Zone.Identifier -EA 0\n    if ($ads) {\n        Write-Output \"`n$($_.FullName) [Created: $($_.CreationTime)]\"\n        $ads\n    }\n}\n```\n**🔧 Edit the pink parts to fit your case.**",
+			"x": -6071,
+			"y": 10662,
+			"width": 760,
+			"height": 334,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_l1",
+			"type": "text",
+			"text": "```powershell\nResolve-Path \"C:\\Users\\*\\Downloads\" |\n```",
+			"x": -5091,
+			"y": 10662,
+			"width": 712,
+			"height": 85,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_motw_p1",
+			"type": "text",
+			"text": "### 🔧 ① `Resolve-Path \"C:\\Users\\*\\Downloads\"`\n**Change this path when the file can be outside Downloads: `\"C:\\Users\\*\"` for all user folders, `\"C:\\\"` for the whole disk.**\n\nTurns a path with a wildcard into real paths. `*` matches any user name, so you get C:\\Users\\bob\\Downloads, C:\\Users\\anna\\Downloads and so on, one per profile.",
+			"x": -4289,
+			"y": 10662,
+			"width": 360,
+			"height": 311,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_motw_p2",
+			"type": "text",
+			"text": "### ② `|` (pipe)\nPasses the results of the command on the left to the command on the right, one item at a time.",
+			"x": -3869,
+			"y": 10662,
+			"width": 360,
+			"height": 153,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_l2",
+			"type": "text",
+			"text": "```powershell\nForEach-Object { Get-ChildItem $_.Path -Recurse -File -Force -EA 0 } |\n```",
+			"x": -5091,
+			"y": 11053,
+			"width": 712,
+			"height": 85,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_p3",
+			"type": "text",
+			"text": "### ③ `ForEach-Object { … }`\nRuns the code inside `{ }` once for every item that came through the pipe. Unlike Where-Object it doesn't filter, it does something with each item.",
+			"x": -4289,
+			"y": 11053,
+			"width": 360,
+			"height": 180,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_p4",
+			"type": "text",
+			"text": "### ④ `Get-ChildItem <folder>`\nLists what is inside a folder, like `dir` in cmd. Short name: `gci`.",
+			"x": -3869,
+			"y": 11053,
+			"width": 360,
+			"height": 126,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_p5",
+			"type": "text",
+			"text": "### ⑤ <code>&#36;&#95;</code>\nThe current item that came through the pipe: one folder or one file at a time. A dot after it reads a property, e.g. <code>&#36;&#95;.Name</code>.",
+			"x": -3449,
+			"y": 11053,
+			"width": 360,
+			"height": 153,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_p6",
+			"type": "text",
+			"text": "### ⑥ <code>&#36;&#95;.Path</code>\nThe path of the current item. Resolve-Path gives objects that keep the path in `.Path`.",
+			"x": -3029,
+			"y": 11053,
+			"width": 360,
+			"height": 153,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_p7",
+			"type": "text",
+			"text": "### ⑦ `-Recurse`\nAlso goes into every subfolder, and into their subfolders, all the way down.",
+			"x": -2609,
+			"y": 11053,
+			"width": 360,
+			"height": 126,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_p8",
+			"type": "text",
+			"text": "### ⑧ `-File`\nReturns only files and skips folders.",
+			"x": -2189,
+			"y": 11053,
+			"width": 360,
+			"height": 99,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_p9",
+			"type": "text",
+			"text": "### ⑨ `-Force`\nAlso returns hidden and system files. Without it PowerShell silently skips them, and those are exactly the files attackers like to hide.",
+			"x": -1769,
+			"y": 11053,
+			"width": 360,
+			"height": 180,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_p10",
+			"type": "text",
+			"text": "### ⑩ `-EA 0`\nShort for `-ErrorAction SilentlyContinue` (SilentlyContinue has the number 0). Some folders deny access. Instead of printing red errors, PowerShell skips them quietly and goes on.",
+			"x": -1349,
+			"y": 11053,
+			"width": 360,
+			"height": 207,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_l3",
+			"type": "text",
+			"text": "```powershell\nForEach-Object {\n```",
+			"x": -5091,
+			"y": 11340,
+			"width": 712,
+			"height": 85,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_p11",
+			"type": "text",
+			"text": "### ⑪ `ForEach-Object {` (second loop)\nThe files found in line 2 come through the pipe one by one, and the lines below run once for each file. Inside this loop <code>&#36;&#95;</code> is a file, not a folder.",
+			"x": -4289,
+			"y": 11340,
+			"width": 360,
+			"height": 180,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_l4",
+			"type": "text",
+			"text": "```powershell\n$ads = Get-Content $_.FullName -Stream Zone.Identifier -EA 0\n```",
+			"x": -5091,
+			"y": 11600,
+			"width": 712,
+			"height": 85,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_p12",
+			"type": "text",
+			"text": "### ⑫ <code>&#36;ads &#61; …</code>\nSaves the result on the right into a variable named <code>&#36;ads</code>, so the next lines can use it. Variables in PowerShell start with <code>&#36;</code>.",
+			"x": -4289,
+			"y": 11600,
+			"width": 360,
+			"height": 153,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_p13",
+			"type": "text",
+			"text": "### ⑬ `Get-Content … -Stream Zone.Identifier`\nReads a file as text. With `-Stream Zone.Identifier` it reads that hidden stream instead of the main content. No stream = nothing comes back.",
+			"x": -3869,
+			"y": 11600,
+			"width": 360,
+			"height": 218,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_p14",
+			"type": "text",
+			"text": "### ⑭ <code>&#36;&#95;.FullName</code>\nThe full path of the current file, e.g. C:\\Users\\bob\\Downloads\\invoice.exe.",
+			"x": -3449,
+			"y": 11600,
+			"width": 360,
+			"height": 126,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_l5",
+			"type": "text",
+			"text": "```powershell\nif ($ads) {\n```",
+			"x": -5091,
+			"y": 11898,
+			"width": 712,
+			"height": 85,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_p15",
+			"type": "text",
+			"text": "### ⑮ <code>if (&#36;ads) { … }</code>\nRuns the block only when <code>&#36;ads</code> holds text. Files without Mark of the Web leave <code>&#36;ads</code> empty and are skipped.",
+			"x": -4289,
+			"y": 11898,
+			"width": 360,
+			"height": 153,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_l6",
+			"type": "text",
+			"text": "```powershell\nWrite-Output \"`n$($_.FullName) [Created: $($_.CreationTime)]\"\n```",
+			"x": -5091,
+			"y": 12131,
+			"width": 712,
+			"height": 85,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_p16",
+			"type": "text",
+			"text": "### ⑯ `Write-Output \"…\"`\nPrints the text in quotes.",
+			"x": -4289,
+			"y": 12131,
+			"width": 360,
+			"height": 99,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_p17",
+			"type": "text",
+			"text": "### ⑰ `` `n ``\nInside double quotes, a backtick plus n means «new line». Here it puts an empty line between two files.",
+			"x": -3869,
+			"y": 12131,
+			"width": 360,
+			"height": 153,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_p18",
+			"type": "text",
+			"text": "### ⑱ <code>&#36;(&#36;&#95;.FullName)</code> · <code>&#36;(&#36;&#95;.CreationTime)</code>\nInside double quotes <code>&#36;( … )</code> inserts a value into the text: the file's full path and its «created» timestamp.",
+			"x": -3449,
+			"y": 12131,
+			"width": 360,
+			"height": 191,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_l7",
+			"type": "text",
+			"text": "```powershell\n$ads\n```",
+			"x": -5091,
+			"y": 12402,
+			"width": 712,
+			"height": 85,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_p19",
+			"type": "text",
+			"text": "### ⑲ <code>&#36;ads</code>\nA variable alone on a line prints its content: the text of the Zone.Identifier stream.",
+			"x": -4289,
+			"y": 12402,
+			"width": 360,
+			"height": 153,
+			"color": "3"
+		},
+		{
+			"id": "cmd_motw_result",
+			"type": "text",
+			"text": "### ✅ One block per downloaded file: path, creation time, origin\n```\nC:\\Users\\bob\\Downloads\\invoice.exe [Created: 12/04/2026 10:15:02]\n[ZoneTransfer]\nZoneId=3\nHostUrl=https://files.example.net/invoice.exe\n```\n*Example output.*",
+			"x": -5091,
+			"y": 12635,
+			"width": 712,
+			"height": 219,
+			"color": "4"
+		},
+		{
+			"id": "cmd_motw_case1",
+			"type": "text",
+			"text": "### 🔧 Nothing printed → the file isn't in Downloads, change line 1\n**An attacker who copied a tool put it in another folder. Search all user folders first:**\n```powershell\nResolve-Path \"C:\\Users\\*\" |\n```\n**Still nothing → the whole disk, slower:**\n```powershell\nResolve-Path \"C:\\\" |\n```",
+			"x": -4189,
+			"y": 12635,
+			"width": 560,
+			"height": 317,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_motw_case2",
+			"type": "text",
+			"text": "### 🔀 Still nothing → run PowerShell as administrator\n`-EA 0` (piece ⑩) hides «access denied», so other users' folders are skipped without a word.",
+			"x": -3399,
+			"y": 12635,
+			"width": 560,
+			"height": 150
+		},
+		{
+			"id": "cmd_motw_case3",
+			"type": "text",
+			"text": "### 🔀 Still nothing as admin → the mark is gone or the file is deleted\nUnblock, a copy through a FAT32 or exFAT stick and some archivers remove the mark (see the Mark of the Web frame). A deleted file → Category 3: \\$MFT and \\$UsnJournal still keep its name and times.",
+			"x": -2609,
+			"y": 12635,
+			"width": 560,
+			"height": 215
+		},
+		{
+			"id": "cmd_motw_case4",
+			"type": "text",
+			"text": "### 🔧 Too many blocks → only .exe files\n**Add `-Include *.exe` in line 2:**\n```powershell\nForEach-Object { Get-ChildItem $_.Path -Recurse -File -Force -EA 0 -Include *.exe } |\n```",
+			"x": -4189,
+			"y": 13042,
+			"width": 560,
+			"height": 197,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_motw_case5",
+			"type": "text",
+			"text": "### 🔀 The file name tells nothing → read HostUrl\nAttackers rename tools: mimikatz.exe becomes mimi.exe or svc.exe. The download link often still shows the real name or a suspicious IP.",
+			"x": -3399,
+			"y": 13042,
+			"width": 560,
+			"height": 150
+		},
+		{
+			"id": "a_next",
+			"type": "text",
+			"text": "### 🧭 Found suspicious files → Category 2. Already deleted → Category 3\nCollect the files you found. If the attacker deleted them, their attributes are gone too, and only the NTFS system files remember them.",
+			"x": -6811,
+			"y": 13429,
+			"width": 900,
+			"height": 126
+		},
+		{
+			"id": "g2",
+			"type": "group",
+			"label": "📦 Category 2 · File content",
+			"x": -389,
+			"y": 5040,
+			"width": 1940,
+			"height": 1642,
+			"color": "2"
+		},
+		{
+			"id": "B2h",
+			"type": "text",
+			"text": "## 📦 Category 2 · File content: copy the file itself off the host\nComes from **level 6b**, the main stream. Artifacts say that something happened, the file shows what exactly the attacker brought or took.",
+			"x": -349,
+			"y": 4701,
+			"width": 1500,
+			"height": 105,
+			"color": "2"
+		},
+		{
+			"id": "k2what",
+			"type": "group",
+			"label": "📦 What to collect · malware, C2 config, stolen data",
+			"x": -349,
+			"y": 5136,
+			"width": 1600,
+			"height": 327,
+			"color": "2"
+		},
+		{
+			"id": "b1",
+			"type": "text",
+			"text": "### 🦠 Malware binary → sandbox, reverse, threat group\nYou can run it in a sandbox or reverse it. Its code and behaviour can point to a known threat group.",
+			"x": -309,
+			"y": 5232,
+			"width": 460,
+			"height": 164,
+			"color": "2"
+		},
+		{
+			"id": "b2",
+			"type": "text",
+			"text": "### 📡 C2 config → the attacker's servers\nC2 = command and control, the servers that give orders to the malware. A config file often holds their addresses: infrastructure you can block and hunt for.",
+			"x": 221,
+			"y": 5232,
+			"width": 460,
+			"height": 153,
+			"color": "2"
+		},
+		{
+			"id": "b3",
+			"type": "text",
+			"text": "### 🗜️ Archive of collected data → what was stolen\nAttackers pack stolen data before sending it out. The archive shows which files they accessed and likely exfiltrated.",
+			"x": 751,
+			"y": 5232,
+			"width": 460,
+			"height": 191,
+			"color": "2"
+		},
+		{
+			"id": "k2temp",
+			"type": "group",
+			"label": "🖼️ Example · typical attacker leftovers in a Temp folder",
+			"x": -349,
+			"y": 5613,
+			"width": 1860,
+			"height": 753,
+			"color": "2"
+		},
+		{
+			"id": "t_img",
+			"type": "text",
+			"text": "### 🗂️ Typical leftovers in a Temp folder: malware, recon lists, a credential dump\nAttackers often drop tools and their output into `AppData\\Local\\Temp` of the account they work under. It can look like this:\n```\nC:\\Users\\<account>\\AppData\\Local\\Temp\n├─ gfx.dll      1.2 MB   a DLL with a system-like name\n├─ hosts.csv    14 KB    list of hosts\n├─ users.csv    9 KB     list of accounts\n└─ lsass.dmp    48 MB    memory dump of LSASS\n```\n*Example listing.*",
+			"x": -309,
+			"y": 5709,
+			"width": 1100,
+			"height": 269,
+			"color": "2"
+		},
+		{
+			"id": "q_img",
+			"type": "text",
+			"text": "### ❓ «what are these files?»\nThree kinds of leftovers:\n**a DLL with a system-like name** is the malware\n**CSV lists of hosts and users** are recon output\n**an LSASS .DMP file** holds stolen credentials\nEach one is explained below.",
+			"x": 991,
+			"y": 5709,
+			"width": 480,
+			"height": 207,
+			"color": "1"
+		},
+		{
+			"id": "t1",
+			"type": "text",
+			"text": "### 🧩 A DLL named like a system library, in a user folder → malware\nReal Windows libraries, for example the d3d*.dll graphics files, live in System32. The same kind of name in Temp or AppData is a disguise. Collect it as the malware binary.",
+			"x": -309,
+			"y": 6108,
+			"width": 460,
+			"height": 218,
+			"color": "2"
+		},
+		{
+			"id": "t2",
+			"type": "text",
+			"text": "### 📋 Lists of hosts and users → reconnaissance output\nCSV or TXT files with host names and accounts show that the attacker mapped the network before moving further.",
+			"x": 221,
+			"y": 6108,
+			"width": 460,
+			"height": 164,
+			"color": "2"
+		},
+		{
+			"id": "t3",
+			"type": "text",
+			"text": "### 🧠 A memory dump of LSASS → everyone's logon credentials\nLSASS is the Windows process that holds logon credentials. Whoever has its dump can pull passwords and hashes out of it. Treat the credentials of everyone logged on to this host as stolen.",
+			"x": 751,
+			"y": 6108,
+			"width": 460,
+			"height": 218,
+			"color": "2"
+		},
+		{
+			"id": "b_limit",
+			"type": "text",
+			"text": "### ⚠️ Deleted file = no attributes and no content\nBoth exist only while the file is on the disk. If the attacker cleaned up, go to **Category 3**: records in the NTFS system files outlive the file.",
+			"x": -349,
+			"y": 6516,
+			"width": 620,
+			"height": 126
+		},
+		{
+			"id": "g3",
+			"type": "group",
+			"label": "🗂️ Category 3 · NTFS metadata files",
+			"x": 2071,
+			"y": 5040,
+			"width": 4780,
+			"height": 2870,
+			"color": "6"
+		},
+		{
+			"id": "B3h",
+			"type": "text",
+			"text": "## 🗂️ Category 3 · NTFS metadata files: they remember deleted files\nComes from **level 3b**: \\$MFT, \\$UsnJournal and \\$LogFile. When the attacker deleted a file, its \\$MFT record and its journal entries are often still there.",
+			"x": 2111,
+			"y": 4701,
+			"width": 1500,
+			"height": 105,
+			"color": "6"
+		},
+		{
+			"id": "k3what",
+			"type": "group",
+			"label": "📚 What each file gives you · now, history, latest changes",
+			"x": 2111,
+			"y": 5136,
+			"width": 1660,
+			"height": 327,
+			"color": "6"
+		},
+		{
+			"id": "c_mft",
+			"type": "text",
+			"text": "### 📚 \\$MFT · what is on the volume now\nEvery file and folder with names, times and sizes, plus records of deleted files that NTFS hasn't reused yet (level 4).",
+			"x": 2151,
+			"y": 5232,
+			"width": 480,
+			"height": 153,
+			"color": "6"
+		},
+		{
+			"id": "c_usn",
+			"type": "text",
+			"text": "### 📝 \\$UsnJournal · the history of file operations\nWhich files were created, copied, modified, renamed and deleted, and when. How far back it reaches depends on its size and on how busy the volume is.",
+			"x": 2701,
+			"y": 5232,
+			"width": 480,
+			"height": 191,
+			"color": "6"
+		},
+		{
+			"id": "c_log",
+			"type": "text",
+			"text": "### 🔄 \\$LogFile · the latest operations in fine detail\nA short window: only the most recent changes.",
+			"x": 3251,
+			"y": 5232,
+			"width": 480,
+			"height": 137,
+			"color": "6"
+		},
+		{
+			"id": "k3get",
+			"type": "group",
+			"label": "🧰 How to get them · a forensic tool reads the raw volume",
+			"x": 2111,
+			"y": 5613,
+			"width": 4700,
+			"height": 1404,
+			"color": "6"
+		},
+		{
+			"id": "c_pack",
+			"type": "text",
+			"text": "### 🎒 Always collect all three\nThey are easy to grab and fill the gaps of OS artifacts. The only blocker is the \\$MFT size on busy servers. If a few GB is too much, skip it and come back to the host later if needed.",
+			"x": 2151,
+			"y": 5709,
+			"width": 520,
+			"height": 153,
+			"color": "4"
+		},
+		{
+			"id": "f_img",
+			"type": "text",
+			"text": "### 🔍 FTK Imager shows what Explorer hides: \\$Boot, \\$LogFile, \\$MFT\nAdd the volume as a logical drive. The root of the tree lists the NTFS system files next to the normal folders, and **Export Files** copies them out even though Windows keeps them locked.",
+			"x": 2851,
+			"y": 5709,
+			"width": 900,
+			"height": 126,
+			"color": "6"
+		},
+		{
+			"id": "q_tool",
+			"type": "text",
+			"text": "### ❓ «why a special tool? Can't cmd or PowerShell do it?»\nThese files are hidden, and the NTFS driver keeps them open all the time. Explorer, `copy` and `Copy-Item` ask Windows for the file and get «access denied». FTK Imager, KAPE or Velociraptor read the raw volume (`\\\\.\\C:`) and parse NTFS themselves, so the lock doesn't stop them.\nThe command line shows only part of it: the fsutil command to the right.",
+			"x": 2851,
+			"y": 5992,
+			"width": 520,
+			"height": 299,
+			"color": "1"
+		},
+		{
+			"id": "cmd_fs",
+			"type": "text",
+			"text": "### 💻 What the built-in fsutil can show\n```powershell\nfsutil fsinfo ntfsinfo C:\nfsutil usn readjournal C: > usn.txt\n```\n**🔧 Edit the pink parts to fit your case.**",
+			"x": 3551,
+			"y": 5992,
+			"width": 760,
+			"height": 173,
+			"color": "3"
+		},
+		{
+			"id": "cmd_fs_l1",
+			"type": "text",
+			"text": "```powershell\nfsutil fsinfo ntfsinfo C:\n```",
+			"x": 4531,
+			"y": 5992,
+			"width": 420,
+			"height": 85,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_fs_p1",
+			"type": "text",
+			"text": "### 🔧 ① `fsutil fsinfo ntfsinfo C:`\n**Change `C:` to check another volume.**\n\nfsutil is a tool built into Windows. This prints NTFS details of the C: volume, including how big the MFT is. Needs an admin prompt.",
+			"x": 5041,
+			"y": 5992,
+			"width": 360,
+			"height": 219,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_fs_l2",
+			"type": "text",
+			"text": "```powershell\nfsutil usn readjournal C: > usn.txt\n```",
+			"x": 4531,
+			"y": 6291,
+			"width": 420,
+			"height": 85,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_fs_p2",
+			"type": "text",
+			"text": "### 🔧 ② `fsutil usn readjournal C:`\n**Change `C:` to read the journal of another volume.**\n\nPrints the \\$UsnJournal entries of C: as text. `fsutil usn readjournal /?` lists the options of your build.",
+			"x": 5041,
+			"y": 6291,
+			"width": 360,
+			"height": 219,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_fs_p3",
+			"type": "text",
+			"text": "### ③ `> usn.txt`\nWrites the output into the file usn.txt instead of the screen.",
+			"x": 5461,
+			"y": 6291,
+			"width": 360,
+			"height": 126,
+			"color": "3"
+		},
+		{
+			"id": "cmd_fs_result",
+			"type": "text",
+			"text": "### ✅ The MFT size and the change journal as text\nA full copy of <code>&#36;MFT</code> still needs a forensic tool such as FTK Imager.",
+			"x": 4531,
+			"y": 6590,
+			"width": 700,
+			"height": 99,
+			"color": "4"
+		},
+		{
+			"id": "cmd_fs_case1",
+			"type": "text",
+			"text": "### 🔀 «Access is denied» → run as administrator\nfsutil reads NTFS directly, so both lines need cmd or PowerShell started with «Run as administrator».",
+			"x": 5421,
+			"y": 6590,
+			"width": 560,
+			"height": 150
+		},
+		{
+			"id": "cmd_fs_case2",
+			"type": "text",
+			"text": "### 🔧 Another volume → change `C:`\n```powershell\nfsutil usn readjournal D: > usn_d.txt\n```",
+			"x": 6211,
+			"y": 6590,
+			"width": 560,
+			"height": 147,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "cmd_fs_case3",
+			"type": "text",
+			"text": "### 🔧 usn.txt is huge → search it for your file\n```powershell\nSelect-String -Path usn.txt -Pattern tool.exe\n```",
+			"x": 5421,
+			"y": 6830,
+			"width": 560,
+			"height": 147,
+			"color": "#ff4fd8"
+		},
+		{
+			"id": "k3mimi",
+			"type": "group",
+			"label": "🔎 Example · a tool used, then deleted",
+			"x": 2111,
+			"y": 7167,
+			"width": 2650,
+			"height": 703,
+			"color": "6"
+		},
+		{
+			"id": "c5",
+			"type": "text",
+			"text": "### 🛠️ MFTECmd turns the three files into CSV\nMFTECmd from Eric Zimmerman's tools parses \\$MFT, \\$UsnJournal (\\$J) and \\$LogFile. You open the CSV in Timeline Explorer (next card).",
+			"x": 2151,
+			"y": 7263,
+			"width": 520,
+			"height": 153,
+			"color": "3"
+		},
+		{
+			"id": "k_img",
+			"type": "text",
+			"text": "### 📈 Timeline Explorer: a deleted tool's journal rows end with FileDelete\nOpen the CSV from MFTECmd and filter the Name column to the file:\n```\nUpdate Timestamp      Name       Update Reasons\n2026-07-23 10:58:38   tool.exe   BasicInfoChange\n2026-07-23 10:58:38   tool.exe   BasicInfoChange|Close\n2026-07-23 10:59:10   tool.exe   FileDelete|Close\n```\n*Example rows.*",
+			"x": 2851,
+			"y": 7263,
+			"width": 1000,
+			"height": 246,
+			"color": "6"
+		},
+		{
+			"id": "k1",
+			"type": "text",
+			"text": "### 🔎 Attackers rename their tools and delete them after use\nA credential stealer such as Mimikatz gets a short, dull name, runs once and disappears. Its journal rows stay.",
+			"x": 2851,
+			"y": 7639,
+			"width": 400,
+			"height": 191,
+			"color": "6"
+		},
+		{
+			"id": "k2",
+			"type": "text",
+			"text": "### BasicInfoChange · attributes or times changed\nAn update reason in \\$UsnJournal: the file's attributes or timestamps changed (level 6a).",
+			"x": 3341,
+			"y": 7639,
+			"width": 400,
+			"height": 164,
+			"color": "6"
+		},
+		{
+			"id": "k3",
+			"type": "text",
+			"text": "### FileDelete · the file was deleted\nThe update reason that ends a file's history in the journal.",
+			"x": 3831,
+			"y": 7639,
+			"width": 400,
+			"height": 126,
+			"color": "6"
+		},
+		{
+			"id": "k4",
+			"type": "text",
+			"text": "### ✅ The journal proves the file existed and when it was deleted\nEven after the file is gone. OS artifacts such as Prefetch or Amcache show whether it also ran.",
+			"x": 4321,
+			"y": 7639,
+			"width": 400,
+			"height": 191,
+			"color": "4"
+		},
+		{
+			"id": "part-3",
+			"type": "group",
+			"label": "⚖️ Part 3 · NTFS next to OS artifacts",
+			"x": -1380,
+			"y": 14035,
+			"width": 2760,
+			"height": 316
+		},
+		{
+			"id": "cmp_os",
+			"type": "text",
+			"text": "### 🗝️ OS artifacts: which program ran, what the user did\nPrefetch, Amcache, Run keys, SRUM, PSReadLine.",
+			"x": -1340,
+			"y": 14131,
+			"width": 620,
+			"height": 99,
+			"color": "6"
+		},
+		{
+			"id": "cmp",
+			"type": "text",
+			"text": "### ❓ «why bother, if the registry already shows everything?»\nThe registry and other OS artifacts mostly answer **«which program ran and what did the user do»**. NTFS artifacts answer **«which files appeared, changed or disappeared»**, including files deleted long ago. One doesn't replace the other, you need both.\nExample: a memory dump file is not a program, so Prefetch and Amcache never record it. Only \\$MFT and \\$UsnJournal show when it was created and when it was deleted.",
+			"x": -520,
+			"y": 14131,
+			"width": 1040,
+			"height": 180,
+			"color": "1"
+		},
+		{
+			"id": "cmp_ntfs",
+			"type": "text",
+			"text": "### 💽 NTFS artifacts: which files appeared, changed, disappeared\nCreate, copy, modify, rename, delete. Works even for files that are long gone.",
+			"x": 720,
+			"y": 14131,
+			"width": 620,
+			"height": 164,
+			"color": "5"
+		}
+	],
+	"edges": [
+		{
+			"id": "e1",
+			"fromNode": "L1",
+			"fromSide": "right",
+			"toNode": "L1s",
+			"toSide": "left",
+			"color": "#8a8a8a",
+			"label": "filesystem?"
+		},
+		{
+			"id": "e2",
+			"fromNode": "q_where",
+			"fromSide": "top",
+			"toNode": "sf_mft",
+			"toSide": "bottom",
+			"color": "1"
+		},
+		{
+			"id": "e3",
+			"fromNode": "L2",
+			"fromSide": "bottom",
+			"toNode": "L3a",
+			"toSide": "top",
+			"label": "3a"
+		},
+		{
+			"id": "e4",
+			"fromNode": "L2",
+			"fromSide": "bottom",
+			"toNode": "L3b",
+			"toSide": "top",
+			"color": "6",
+			"label": "3b"
+		},
+		{
+			"id": "e5",
+			"fromNode": "L3b",
+			"fromSide": "bottom",
+			"toNode": "sf_mft",
+			"toSide": "top",
+			"color": "6"
+		},
+		{
+			"id": "e6",
+			"fromNode": "L3b",
+			"fromSide": "bottom",
+			"toNode": "sf_usn",
+			"toSide": "top",
+			"color": "6"
+		},
+		{
+			"id": "e7",
+			"fromNode": "L3b",
+			"fromSide": "bottom",
+			"toNode": "sf_log",
+			"toSide": "top",
+			"color": "6"
+		},
+		{
+			"id": "e8",
+			"fromNode": "L3b",
+			"fromSide": "bottom",
+			"toNode": "sf_other",
+			"toSide": "top",
+			"color": "#8a8a8a"
+		},
+		{
+			"id": "e9",
+			"fromNode": "L5",
+			"fromSide": "bottom",
+			"toNode": "L6a",
+			"toSide": "top",
+			"color": "5",
+			"label": "6a"
+		},
+		{
+			"id": "e10",
+			"fromNode": "L5",
+			"fromSide": "bottom",
+			"toNode": "L6b",
+			"toSide": "top",
+			"color": "2",
+			"label": "6b"
+		},
+		{
+			"id": "e11",
+			"fromNode": "L6b",
+			"fromSide": "right",
+			"toNode": "L7",
+			"toSide": "left",
+			"color": "5",
+			"label": "one ADS"
+		},
+		{
+			"id": "e12",
+			"fromNode": "q_every",
+			"fromSide": "left",
+			"toNode": "L7",
+			"toSide": "right",
+			"color": "1"
+		},
+		{
+			"id": "e13",
+			"fromNode": "a1",
+			"fromSide": "right",
+			"toNode": "cmd_ts",
+			"toSide": "left",
+			"color": "#8a8a8a",
+			"label": "check it"
+		},
+		{
+			"id": "e14",
+			"fromNode": "cmd_ts",
+			"fromSide": "right",
+			"toNode": "cmd_ts_l1",
+			"toSide": "left",
+			"color": "3",
+			"label": "line by line"
+		},
+		{
+			"id": "e15",
+			"fromNode": "cmd_ts_l1",
+			"fromSide": "right",
+			"toNode": "cmd_ts_p1",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e16",
+			"fromNode": "cmd_ts_p1",
+			"fromSide": "right",
+			"toNode": "cmd_ts_p2",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e17",
+			"fromNode": "cmd_ts_p2",
+			"fromSide": "right",
+			"toNode": "cmd_ts_p3",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e18",
+			"fromNode": "cmd_ts_p3",
+			"fromSide": "right",
+			"toNode": "cmd_ts_p4",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e19",
+			"fromNode": "cmd_ts_p4",
+			"fromSide": "right",
+			"toNode": "cmd_ts_p5",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e20",
+			"fromNode": "cmd_ts_p5",
+			"fromSide": "right",
+			"toNode": "cmd_ts_p6",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e21",
+			"fromNode": "cmd_ts_l1",
+			"fromSide": "bottom",
+			"toNode": "cmd_ts_l2",
+			"toSide": "top",
+			"color": "3"
+		},
+		{
+			"id": "e22",
+			"fromNode": "cmd_ts_l2",
+			"fromSide": "right",
+			"toNode": "cmd_ts_p7",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e23",
+			"fromNode": "cmd_ts_p7",
+			"fromSide": "right",
+			"toNode": "cmd_ts_p8",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e24",
+			"fromNode": "cmd_ts_p8",
+			"fromSide": "right",
+			"toNode": "cmd_ts_p9",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e25",
+			"fromNode": "cmd_ts_p9",
+			"fromSide": "right",
+			"toNode": "cmd_ts_p10",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e26",
+			"fromNode": "cmd_ts_l2",
+			"fromSide": "bottom",
+			"toNode": "cmd_ts_result",
+			"toSide": "top",
+			"color": "4"
+		},
+		{
+			"id": "e27",
+			"fromNode": "cmd_ts_result",
+			"fromSide": "right",
+			"toNode": "cmd_ts_case1",
+			"toSide": "left",
+			"color": "#ff4fd8",
+			"label": "nothing printed?"
+		},
+		{
+			"id": "e28",
+			"fromNode": "cmd_ts_case1",
+			"fromSide": "right",
+			"toNode": "cmd_ts_case2",
+			"toSide": "left",
+			"color": "#8a8a8a",
+			"label": "still nothing?"
+		},
+		{
+			"id": "e29",
+			"fromNode": "cmd_ts_result",
+			"fromSide": "right",
+			"toNode": "cmd_ts_case3",
+			"toSide": "left",
+			"color": "#ff4fd8",
+			"label": "too many files?"
+		},
+		{
+			"id": "e30",
+			"fromNode": "cmd_ts_case3",
+			"fromSide": "right",
+			"toNode": "cmd_ts_case4",
+			"toSide": "left",
+			"color": "#8a8a8a",
+			"label": "file missing?"
+		},
+		{
+			"id": "e31",
+			"fromNode": "a2",
+			"fromSide": "right",
+			"toNode": "cmd_hid",
+			"toSide": "left",
+			"color": "#8a8a8a",
+			"label": "check it"
+		},
+		{
+			"id": "e32",
+			"fromNode": "cmd_hid",
+			"fromSide": "right",
+			"toNode": "cmd_hid_l1",
+			"toSide": "left",
+			"color": "3",
+			"label": "line by line"
+		},
+		{
+			"id": "e33",
+			"fromNode": "cmd_hid_l1",
+			"fromSide": "right",
+			"toNode": "cmd_hid_p1",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e34",
+			"fromNode": "cmd_hid_p1",
+			"fromSide": "right",
+			"toNode": "cmd_hid_p2",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e35",
+			"fromNode": "cmd_hid_p2",
+			"fromSide": "right",
+			"toNode": "cmd_hid_p3",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e36",
+			"fromNode": "cmd_hid_p3",
+			"fromSide": "right",
+			"toNode": "cmd_hid_p4",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e37",
+			"fromNode": "cmd_hid_p4",
+			"fromSide": "right",
+			"toNode": "cmd_hid_p5",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e38",
+			"fromNode": "cmd_hid_l1",
+			"fromSide": "bottom",
+			"toNode": "cmd_hid_l2",
+			"toSide": "top",
+			"color": "3"
+		},
+		{
+			"id": "e39",
+			"fromNode": "cmd_hid_l2",
+			"fromSide": "right",
+			"toNode": "cmd_hid_p6",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e40",
+			"fromNode": "cmd_hid_p6",
+			"fromSide": "right",
+			"toNode": "cmd_hid_p7",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e41",
+			"fromNode": "cmd_hid_p7",
+			"fromSide": "right",
+			"toNode": "cmd_hid_p8",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e42",
+			"fromNode": "cmd_hid_p8",
+			"fromSide": "right",
+			"toNode": "cmd_hid_p9",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e43",
+			"fromNode": "cmd_hid_l2",
+			"fromSide": "bottom",
+			"toNode": "cmd_hid_result",
+			"toSide": "top",
+			"color": "4"
+		},
+		{
+			"id": "e44",
+			"fromNode": "cmd_hid_result",
+			"fromSide": "right",
+			"toNode": "cmd_hid_case1",
+			"toSide": "left",
+			"color": "#ff4fd8",
+			"label": "nothing printed?"
+		},
+		{
+			"id": "e45",
+			"fromNode": "cmd_hid_case1",
+			"fromSide": "right",
+			"toNode": "cmd_hid_case2",
+			"toSide": "left",
+			"color": "#8a8a8a",
+			"label": "still nothing?"
+		},
+		{
+			"id": "e46",
+			"fromNode": "cmd_hid_result",
+			"fromSide": "right",
+			"toNode": "cmd_hid_case3",
+			"toSide": "left",
+			"color": "#8a8a8a",
+			"label": "too many?"
+		},
+		{
+			"id": "e47",
+			"fromNode": "cmd_hid_case3",
+			"fromSide": "right",
+			"toNode": "cmd_hid_case4",
+			"toSide": "left",
+			"color": "#ff4fd8",
+			"label": "hidden only?"
+		},
+		{
+			"id": "e48",
+			"fromNode": "a4",
+			"fromSide": "right",
+			"toNode": "cmd_ads",
+			"toSide": "left",
+			"color": "#8a8a8a",
+			"label": "see them"
+		},
+		{
+			"id": "e49",
+			"fromNode": "cmd_ads",
+			"fromSide": "right",
+			"toNode": "cmd_ads_l1",
+			"toSide": "left",
+			"color": "3",
+			"label": "line by line"
+		},
+		{
+			"id": "e50",
+			"fromNode": "cmd_ads_l1",
+			"fromSide": "right",
+			"toNode": "cmd_ads_p1",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e51",
+			"fromNode": "cmd_ads_l1",
+			"fromSide": "bottom",
+			"toNode": "cmd_ads_l2",
+			"toSide": "top",
+			"color": "3"
+		},
+		{
+			"id": "e52",
+			"fromNode": "cmd_ads_l2",
+			"fromSide": "right",
+			"toNode": "cmd_ads_p2",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e53",
+			"fromNode": "cmd_ads_l2",
+			"fromSide": "bottom",
+			"toNode": "cmd_ads_result",
+			"toSide": "top",
+			"color": "4"
+		},
+		{
+			"id": "e54",
+			"fromNode": "cmd_ads_result",
+			"fromSide": "right",
+			"toNode": "cmd_ads_case1",
+			"toSide": "left",
+			"color": "#ff4fd8",
+			"label": "another file?"
+		},
+		{
+			"id": "e55",
+			"fromNode": "cmd_ads_result",
+			"fromSide": "right",
+			"toNode": "cmd_ads_case2",
+			"toSide": "left",
+			"color": "#8a8a8a",
+			"label": "only one stream?"
+		},
+		{
+			"id": "e56",
+			"fromNode": "cmd_ads_case2",
+			"fromSide": "right",
+			"toNode": "cmd_ads_case3",
+			"toSide": "left",
+			"color": "#8a8a8a",
+			"label": "PowerShell error?"
+		},
+		{
+			"id": "e57",
+			"fromNode": "m1",
+			"fromSide": "right",
+			"toNode": "m2",
+			"toSide": "left",
+			"color": "5",
+			"label": "the stream"
+		},
+		{
+			"id": "e58",
+			"fromNode": "m2",
+			"fromSide": "right",
+			"toNode": "m3",
+			"toSide": "left",
+			"color": "5",
+			"label": "ZoneId"
+		},
+		{
+			"id": "e59",
+			"fromNode": "q_motw",
+			"fromSide": "top",
+			"toNode": "m1",
+			"toSide": "bottom",
+			"color": "1"
+		},
+		{
+			"id": "e60",
+			"fromNode": "m2",
+			"fromSide": "bottom",
+			"toNode": "mw_nourl",
+			"toSide": "top",
+			"color": "#8a8a8a",
+			"label": "no HostUrl?"
+		},
+		{
+			"id": "e61",
+			"fromNode": "m2",
+			"fromSide": "right",
+			"toNode": "m4",
+			"toSide": "left",
+			"color": "4",
+			"label": "HostUrl, ReferrerUrl"
+		},
+		{
+			"id": "e62",
+			"fromNode": "m4",
+			"fromSide": "right",
+			"toNode": "mw_gone",
+			"toSide": "left",
+			"color": "#8a8a8a",
+			"label": "careful"
+		},
+		{
+			"id": "e63",
+			"fromNode": "q_code",
+			"fromSide": "right",
+			"toNode": "cmd_motw",
+			"toSide": "left",
+			"color": "1"
+		},
+		{
+			"id": "e64",
+			"fromNode": "cmd_motw",
+			"fromSide": "right",
+			"toNode": "cmd_motw_l1",
+			"toSide": "left",
+			"color": "3",
+			"label": "line by line"
+		},
+		{
+			"id": "e65",
+			"fromNode": "cmd_motw_l1",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p1",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e66",
+			"fromNode": "cmd_motw_p1",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p2",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e67",
+			"fromNode": "cmd_motw_l1",
+			"fromSide": "bottom",
+			"toNode": "cmd_motw_l2",
+			"toSide": "top",
+			"color": "3"
+		},
+		{
+			"id": "e68",
+			"fromNode": "cmd_motw_l2",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p3",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e69",
+			"fromNode": "cmd_motw_p3",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p4",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e70",
+			"fromNode": "cmd_motw_p4",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p5",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e71",
+			"fromNode": "cmd_motw_p5",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p6",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e72",
+			"fromNode": "cmd_motw_p6",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p7",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e73",
+			"fromNode": "cmd_motw_p7",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p8",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e74",
+			"fromNode": "cmd_motw_p8",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p9",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e75",
+			"fromNode": "cmd_motw_p9",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p10",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e76",
+			"fromNode": "cmd_motw_l2",
+			"fromSide": "bottom",
+			"toNode": "cmd_motw_l3",
+			"toSide": "top",
+			"color": "3"
+		},
+		{
+			"id": "e77",
+			"fromNode": "cmd_motw_l3",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p11",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e78",
+			"fromNode": "cmd_motw_l3",
+			"fromSide": "bottom",
+			"toNode": "cmd_motw_l4",
+			"toSide": "top",
+			"color": "3"
+		},
+		{
+			"id": "e79",
+			"fromNode": "cmd_motw_l4",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p12",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e80",
+			"fromNode": "cmd_motw_p12",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p13",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e81",
+			"fromNode": "cmd_motw_p13",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p14",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e82",
+			"fromNode": "cmd_motw_l4",
+			"fromSide": "bottom",
+			"toNode": "cmd_motw_l5",
+			"toSide": "top",
+			"color": "3"
+		},
+		{
+			"id": "e83",
+			"fromNode": "cmd_motw_l5",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p15",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e84",
+			"fromNode": "cmd_motw_l5",
+			"fromSide": "bottom",
+			"toNode": "cmd_motw_l6",
+			"toSide": "top",
+			"color": "3"
+		},
+		{
+			"id": "e85",
+			"fromNode": "cmd_motw_l6",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p16",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e86",
+			"fromNode": "cmd_motw_p16",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p17",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e87",
+			"fromNode": "cmd_motw_p17",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p18",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e88",
+			"fromNode": "cmd_motw_l6",
+			"fromSide": "bottom",
+			"toNode": "cmd_motw_l7",
+			"toSide": "top",
+			"color": "3"
+		},
+		{
+			"id": "e89",
+			"fromNode": "cmd_motw_l7",
+			"fromSide": "right",
+			"toNode": "cmd_motw_p19",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e90",
+			"fromNode": "cmd_motw_l7",
+			"fromSide": "bottom",
+			"toNode": "cmd_motw_result",
+			"toSide": "top",
+			"color": "4"
+		},
+		{
+			"id": "e91",
+			"fromNode": "cmd_motw_result",
+			"fromSide": "right",
+			"toNode": "cmd_motw_case1",
+			"toSide": "left",
+			"color": "#ff4fd8",
+			"label": "nothing printed?"
+		},
+		{
+			"id": "e92",
+			"fromNode": "cmd_motw_case1",
+			"fromSide": "right",
+			"toNode": "cmd_motw_case2",
+			"toSide": "left",
+			"color": "#8a8a8a",
+			"label": "still nothing?"
+		},
+		{
+			"id": "e93",
+			"fromNode": "cmd_motw_case2",
+			"fromSide": "right",
+			"toNode": "cmd_motw_case3",
+			"toSide": "left",
+			"color": "#8a8a8a",
+			"label": "as admin too?"
+		},
+		{
+			"id": "e94",
+			"fromNode": "cmd_motw_result",
+			"fromSide": "right",
+			"toNode": "cmd_motw_case4",
+			"toSide": "left",
+			"color": "#ff4fd8",
+			"label": "too many blocks?"
+		},
+		{
+			"id": "e95",
+			"fromNode": "cmd_motw_case4",
+			"fromSide": "right",
+			"toNode": "cmd_motw_case5",
+			"toSide": "left",
+			"color": "#8a8a8a",
+			"label": "name says nothing?"
+		},
+		{
+			"id": "e96",
+			"fromNode": "B1h",
+			"fromSide": "bottom",
+			"toNode": "g1",
+			"toSide": "top",
+			"toEnd": "none",
+			"color": "5"
+		},
+		{
+			"id": "e97",
+			"fromNode": "q_img",
+			"fromSide": "left",
+			"toNode": "t_img",
+			"toSide": "right",
+			"color": "1"
+		},
+		{
+			"id": "e98",
+			"fromNode": "t_img",
+			"fromSide": "bottom",
+			"toNode": "t1",
+			"toSide": "top",
+			"color": "2",
+			"label": "malware"
+		},
+		{
+			"id": "e99",
+			"fromNode": "t_img",
+			"fromSide": "bottom",
+			"toNode": "t2",
+			"toSide": "top",
+			"color": "2",
+			"label": "recon"
+		},
+		{
+			"id": "e100",
+			"fromNode": "t_img",
+			"fromSide": "bottom",
+			"toNode": "t3",
+			"toSide": "top",
+			"color": "2",
+			"label": "credentials"
+		},
+		{
+			"id": "e101",
+			"fromNode": "B2h",
+			"fromSide": "bottom",
+			"toNode": "g2",
+			"toSide": "top",
+			"toEnd": "none",
+			"color": "2"
+		},
+		{
+			"id": "e102",
+			"fromNode": "c_pack",
+			"fromSide": "right",
+			"toNode": "f_img",
+			"toSide": "left",
+			"color": "6",
+			"label": "with a tool like"
+		},
+		{
+			"id": "e103",
+			"fromNode": "q_tool",
+			"fromSide": "right",
+			"toNode": "cmd_fs",
+			"toSide": "left",
+			"color": "1"
+		},
+		{
+			"id": "e104",
+			"fromNode": "cmd_fs",
+			"fromSide": "right",
+			"toNode": "cmd_fs_l1",
+			"toSide": "left",
+			"color": "3",
+			"label": "line by line"
+		},
+		{
+			"id": "e105",
+			"fromNode": "cmd_fs_l1",
+			"fromSide": "right",
+			"toNode": "cmd_fs_p1",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e106",
+			"fromNode": "cmd_fs_l1",
+			"fromSide": "bottom",
+			"toNode": "cmd_fs_l2",
+			"toSide": "top",
+			"color": "3"
+		},
+		{
+			"id": "e107",
+			"fromNode": "cmd_fs_l2",
+			"fromSide": "right",
+			"toNode": "cmd_fs_p2",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e108",
+			"fromNode": "cmd_fs_p2",
+			"fromSide": "right",
+			"toNode": "cmd_fs_p3",
+			"toSide": "left",
+			"color": "3"
+		},
+		{
+			"id": "e109",
+			"fromNode": "cmd_fs_l2",
+			"fromSide": "bottom",
+			"toNode": "cmd_fs_result",
+			"toSide": "top",
+			"color": "4"
+		},
+		{
+			"id": "e110",
+			"fromNode": "cmd_fs_result",
+			"fromSide": "right",
+			"toNode": "cmd_fs_case1",
+			"toSide": "left",
+			"color": "#8a8a8a",
+			"label": "error?"
+		},
+		{
+			"id": "e111",
+			"fromNode": "cmd_fs_case1",
+			"fromSide": "right",
+			"toNode": "cmd_fs_case2",
+			"toSide": "left",
+			"color": "#ff4fd8",
+			"label": "another drive?"
+		},
+		{
+			"id": "e112",
+			"fromNode": "cmd_fs_result",
+			"fromSide": "right",
+			"toNode": "cmd_fs_case3",
+			"toSide": "left",
+			"color": "#ff4fd8",
+			"label": "usn.txt is huge?"
+		},
+		{
+			"id": "e113",
+			"fromNode": "q_tool",
+			"fromSide": "top",
+			"toNode": "f_img",
+			"toSide": "bottom",
+			"color": "1"
+		},
+		{
+			"id": "e114",
+			"fromNode": "c5",
+			"fromSide": "right",
+			"toNode": "k_img",
+			"toSide": "left",
+			"color": "3",
+			"label": "CSV opened in"
+		},
+		{
+			"id": "e115",
+			"fromNode": "k_img",
+			"fromSide": "bottom",
+			"toNode": "k1",
+			"toSide": "top",
+			"color": "6",
+			"label": "the tool"
+		},
+		{
+			"id": "e116",
+			"fromNode": "k_img",
+			"fromSide": "bottom",
+			"toNode": "k2",
+			"toSide": "top",
+			"color": "6",
+			"label": "first rows"
+		},
+		{
+			"id": "e117",
+			"fromNode": "k2",
+			"fromSide": "right",
+			"toNode": "k3",
+			"toSide": "left",
+			"color": "6",
+			"label": "then"
+		},
+		{
+			"id": "e118",
+			"fromNode": "k3",
+			"fromSide": "right",
+			"toNode": "k4",
+			"toSide": "left",
+			"color": "4"
+		},
+		{
+			"id": "e119",
+			"fromNode": "B3h",
+			"fromSide": "bottom",
+			"toNode": "g3",
+			"toSide": "top",
+			"toEnd": "none",
+			"color": "6"
+		},
+		{
+			"id": "e120",
+			"fromNode": "cmp",
+			"fromSide": "left",
+			"toNode": "cmp_os",
+			"toSide": "right",
+			"toEnd": "none",
+			"color": "6"
+		},
+		{
+			"id": "e121",
+			"fromNode": "cmp",
+			"fromSide": "right",
+			"toNode": "cmp_ntfs",
+			"toSide": "left",
+			"toEnd": "none",
+			"color": "5"
+		},
+		{
+			"id": "e122",
+			"fromNode": "L1",
+			"fromSide": "bottom",
+			"toNode": "L2",
+			"toSide": "top",
+			"label": "NTFS is the filesystem of C:"
+		},
+		{
+			"id": "e123",
+			"fromNode": "L3a",
+			"fromSide": "bottom",
+			"toNode": "L4",
+			"toSide": "top",
+			"label": "every file has a record here"
+		},
+		{
+			"id": "e124",
+			"fromNode": "sf_mft",
+			"fromSide": "left",
+			"toNode": "L4",
+			"toSide": "top",
+			"color": "6",
+			"label": "zoom into $MFT"
+		},
+		{
+			"id": "e125",
+			"fromNode": "L4",
+			"fromSide": "bottom",
+			"toNode": "L5",
+			"toSide": "top",
+			"label": "zoom into one record"
+		},
+		{
+			"id": "e126",
+			"fromNode": "B1h",
+			"fromSide": "top",
+			"toNode": "L6a",
+			"toSide": "bottom",
+			"color": "5",
+			"label": "comes from 6a"
+		},
+		{
+			"id": "e127",
+			"fromNode": "B1h",
+			"fromSide": "top",
+			"toNode": "L7",
+			"toSide": "bottom",
+			"color": "5",
+			"label": "and 7"
+		},
+		{
+			"id": "e128",
+			"fromNode": "B2h",
+			"fromSide": "top",
+			"toNode": "L6b",
+			"toSide": "bottom",
+			"color": "2",
+			"label": "comes from 6b"
+		},
+		{
+			"id": "e129",
+			"fromNode": "t3",
+			"fromSide": "bottom",
+			"toNode": "cmp",
+			"toSide": "top",
+			"color": "#8a8a8a",
+			"label": "not a program: only NTFS sees it"
+		},
+		{
+			"id": "e130",
+			"fromNode": "k4",
+			"fromSide": "bottom",
+			"toNode": "cmp",
+			"toSide": "top",
+			"color": "#8a8a8a",
+			"label": "ran? ask OS artifacts"
+		}
+	]
+}
