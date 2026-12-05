@@ -32,6 +32,25 @@ board
 
 Write `$` as is. The builder escapes it, because Obsidian renders any `$…$` pair as LaTeX math.
 
+## Images
+
+A card shows a picture with a markdown embed that sets the width: `![alt|W](url)`. Make the card 40 px
+wider than the picture, and put the fact the picture proves into the card's heading.
+
+```json
+{"title": "# 🧰 A tool board",
+ "images": {"https://example.com/shot1.png": 0.49},
+ "parts": [{"frames": [{"blocks": [{"row": [
+   {"id": "s1", "w": 640,
+    "text": "### 📂 The output folder has one subfolder per drive letter\n![|600](https://example.com/shot1.png)"}
+ ]}]}]}]}
+```
+
+`images` maps each picture's URL to its height divided by its width (1566×770 → 0.49). The builder uses it to
+size the card. A URL missing from the map counts as 0.5, so a tall screenshot overflows its card. Get the
+ratio from the picture's natural size, for example from `naturalWidth` and `naturalHeight` in a browser.
+For a picture stored in the vault (`![[shot.png|600]]`) the builder can't estimate the height, so set `h`.
+
 ## Frame
 
 ```json

@@ -15,6 +15,8 @@ pip install git+https://github.com/stinky-kombucha-labs/obsidian-study-boards
 python -m boardkit.build --help
 ```
 
+If the repo is already cloned, skip the install and run the commands from the clone's folder.
+
 ## 1. Read the note
 
 List, before writing anything:
@@ -22,7 +24,11 @@ List, before writing anything:
   attributes and streams). The board explains each one before any later card uses it;
 - every command, script or query, line by line;
 - every question the person wrote into the note, in any language («I don't get this», «why a special tool?»).
-  Each one becomes a red card next to the element it is about, with the answer under the quote.
+  Each one becomes a red card next to the element it is about, with the answer under the quote;
+- every screenshot and the fact it shows. Check the note's text against them. When a screenshot contradicts
+  the text, the screenshot wins, and the board states what it shows;
+- every value that exists only on the machine the note was written on (an Id, a count, a flag, a timestamp
+  from a lab). Don't guess it. Give the reader a card with the command or the output folder that shows it.
 
 ## 2. Plan the board
 
@@ -30,6 +36,9 @@ List, before writing anything:
 - **Part 2 · the practical topics** as columns when they are parallel (three kinds of evidence, three tools…).
   Every topic is its own frame, so the reader can stop at one frame and understand it without the rest.
 - **Part 3** for comparisons and «why do I need this» questions.
+- Add as many parts as the note needs. A note about one tool can go: the problem it solves → how the tool is
+  built → its config files, including writing your own → running it locally → running it remotely → where
+  each answer sits in its output.
 - Frame labels say what the frame is about («⏱️ Timestamps · which files changed during the attack»),
   because labels stay readable when the board is zoomed out.
 - Use the width. Inside a frame the reader goes left to right: concept → command → its lines → pieces → result.
@@ -51,7 +60,11 @@ List, before writing anything:
 - Colors carry meaning, keep them consistent: cyan / orange / purple for the note's main kinds of things,
   yellow for commands, green for results, red for questions, pink for what to change.
 - Write `$` as is; the builder escapes it (Obsidian turns `$…$` pairs into math).
-- No images from paid courses or other people's material.
+- Screenshots from the note may stay on a board that lives only in the reader's own vault. Put each one in a
+  card whose heading states the fact it proves, and add the picture's ratio to `images` (`docs/spec.md`).
+  Never publish screenshots from paid courses or other people's material (a public repo, a shared page).
+- Leave the note's credentials and lab addresses off the board. Write `<password>` and show the safe way to
+  enter it.
 
 ## 4. Build and check
 
@@ -61,7 +74,9 @@ python -m boardkit.preview "<vault>/<folder>/_maps/<Name>.canvas" /tmp/board.htm
 ```
 
 - `problems: none` is required: no overlapping cards, nothing sticking out of a frame.
-- `text doesn't fit: none` is required. If a card is listed, widen it (`w`) or split it.
+- `text doesn't fit: none` is required. If a card is listed, widen it (`w`) or split it. A table with long
+  cells wraps in ways the estimate misses, and widening may not help. Then set `h`, and lower it again if the
+  screenshot shows a lot of empty space.
 - Take a look: `--png /tmp/board.png --zoom 0.12` for the whole board, `--zoom 0.45 --at X,Y` for one frame.
   Fix arrows that cut through cards with `sides`.
 - Link the board from the folder's index note.
